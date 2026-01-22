@@ -69,8 +69,18 @@ plan:
             path: contracts/eso-program.clar
             clarity-version: 3
         - emulated-contract-publish:
+            contract-name: grant
+            emulated-sender: ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM
+            path: contracts/grant.clar
+            clarity-version: 3
+        - emulated-contract-publish:
             contract-name: token
             emulated-sender: ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM
             path: contracts/token.clar
+            clarity-version: 3
+        - emulated-contract-publish:
+            contract-name: vesting-schedule
+            emulated-sender: ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM
+            path: contracts/vesting-schedule.clar
             clarity-version: 3
       epoch: "3.2"
