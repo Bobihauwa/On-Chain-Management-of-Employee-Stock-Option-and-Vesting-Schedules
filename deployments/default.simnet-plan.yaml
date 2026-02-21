@@ -79,6 +79,11 @@ plan:
             path: contracts/token.clar
             clarity-version: 3
         - emulated-contract-publish:
+            contract-name: exercise
+            emulated-sender: ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM
+            path: contracts/exercise.clar
+            clarity-version: 3
+        - emulated-contract-publish:
             contract-name: vesting-schedule
             emulated-sender: ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM
             path: contracts/vesting-schedule.clar

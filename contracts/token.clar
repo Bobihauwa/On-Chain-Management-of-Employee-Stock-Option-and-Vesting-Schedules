@@ -38,6 +38,9 @@
 ;; data maps
 ;;
 
+;; Authorized minters map - allows designated contracts/principals to mint tokens
+(define-map authorized-minters principal bool)
+
 ;; public functions
 ;;
 
@@ -120,14 +123,24 @@
 ;; private functions
 ;;
 
-;; @desc Mints new tokens (restricted to contract owner)
+;; @desc Checks if a principal is authorized to mint (owner or authorized minter)
+;; @param minter; the principal to check
+;; @returns bool - true if authorized
+(define-private (can-mint (minter principal))
+  (or
+    (is-eq minter CONTRACT_OWNER)
+    (default-to false (map-get? authorized-minters minter))
+  )
+)
+
+;; @desc Mints new tokens (restricted to contract owner or authorized minters)
 ;; @param amount; amount of tokens to mint
 ;; @param recipient; principal to receive minted tokens
 ;; @returns (response bool uint) - ok true on success
 (define-public (mint (amount uint) (recipient principal))
   (begin
-    ;; Only contract owner can mint
-    (asserts! (is-eq tx-sender CONTRACT_OWNER) ERR_UNAUTHORIZED)
+    ;; Only contract owner or authorized minters can mint
+    (asserts! (can-mint tx-sender) ERR_UNAUTHORIZED)
     ;; Validate amount
     (asserts! (> amount u0) ERR_INVALID_AMOUNT)
     ;; Mint tokens
@@ -139,6 +152,48 @@
       amount: amount
     })
     (ok true)
+  )
+)
+
+;; @desc Adds an authorized minter (restricted to contract owner)
+;; @param minter; principal to authorize for minting
+;; @returns (response bool uint) - ok true on success
+(define-public (add-authorized-minter (minter principal))
+  (begin
+    (asserts! (is-eq tx-sender CONTRACT_OWNER) ERR_UNAUTHORIZED)
+    (map-set authorized-minters minter true)
+    (print {
+      type: "minter-added",
+      minter: minter,
+      added-by: tx-sender
+    })
+    (ok true)
+  )
+)
+
+;; @desc Removes an authorized minter (restricted to contract owner)
+;; @param minter; principal to deauthorize
+;; @returns (response bool uint) - ok true on success
+(define-public (remove-authorized-minter (minter principal))
+  (begin
+    (asserts! (is-eq tx-sender CONTRACT_OWNER) ERR_UNAUTHORIZED)
+    (map-delete authorized-minters minter)
+    (print {
+      type: "minter-removed",
+      minter: minter,
+      removed-by: tx-sender
+    })
+    (ok true)
+  )
+)
+
+;; @desc Checks if a principal is an authorized minter
+;; @param minter; the principal to check
+;; @returns bool - true if authorized
+(define-read-only (is-authorized-minter (minter principal))
+  (or
+    (is-eq minter CONTRACT_OWNER)
+    (default-to false (map-get? authorized-minters minter))
   )
 )
 
