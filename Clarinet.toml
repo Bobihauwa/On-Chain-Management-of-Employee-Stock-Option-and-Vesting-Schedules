@@ -24,6 +24,11 @@ epoch = 'latest'
 path = 'contracts/vesting-schedule.clar'
 clarity_version = 3
 epoch = 'latest'
+
+[contracts.exercise]
+path = 'contracts/exercise.clar'
+clarity_version = 3
+epoch = 'latest'
 [repl.analysis]
 passes = ['check_checker']
 
